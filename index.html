@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3b6fae">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>stockVSM</title>
+<style>
+:root{--bg:#f4f6f6;--card:#fff;--tx:#14201f;--mut:#6b7877;--br:#dfe5e4;--pri:#3b6fae;--pri-tx:#fff;--ok:#15803d;--bad:#b91c1c;--chip:#e6eceb}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1514;--card:#17201f;--tx:#e8eeed;--mut:#93a3a1;--br:#27332f;--pri:#6aa3e0;--pri-tx:#0b1a2b;--ok:#4ade80;--bad:#f87171;--chip:#22302e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:var(--pri-tx);padding:calc(env(safe-area-inset-top) + 10px) 12px 10px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{font-size:19px;margin:0;letter-spacing:.2px}
+.brand{flex:1;display:flex;align-items:center;gap:10px;min-width:0}
+.logo{flex:none;width:42px;height:42px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center}
+.logo img{width:28px;height:auto}
+.stat{font-size:12px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{border:0;border-radius:10px;padding:9px 14px;font:inherit;font-weight:600;background:var(--pri-tx);color:var(--pri);cursor:pointer}
+.searchrow{display:flex;gap:6px;margin-top:8px}
+.searchrow input{flex:1;min-width:0;border:0;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:#14201f}
+.sbtn{flex:none;width:52px;border:0;border-radius:10px;background:rgba(255,255,255,.22);color:var(--pri-tx);display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;font-size:10px;padding:2px 0}
+.sbtn span{font-size:19px;line-height:1.1}
+.chips{display:flex;gap:6px;margin-top:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:14px;background:rgba(255,255,255,.2);color:var(--pri-tx)}
+.chip.on{background:var(--pri-tx);color:var(--pri);font-weight:600}
+main{padding:10px 10px calc(env(safe-area-inset-bottom) + 30px);max-width:720px;margin:0 auto}
+.row{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--br);border-radius:12px;padding:10px;margin-bottom:8px}
+.row.done{border-left:4px solid var(--pri)}
+.info{flex:1;min-width:0}
+.code{font-size:12px;color:var(--mut);word-break:break-all}
+.name{font-weight:600;margin:1px 0 3px;word-break:break-word}
+.name.empty{color:var(--mut);font-weight:400;font-style:italic}
+.meta{font-size:13px;color:var(--mut)}
+.diff{font-weight:700;margin-left:6px}
+.diff.pos{color:var(--ok)}.diff.neg{color:var(--bad)}
+.refbtn{flex:none;position:relative;width:40px;height:44px;border:1px solid var(--br);border-radius:10px;background:var(--bg);font-size:18px;color:var(--tx)}
+.refbtn b{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:var(--pri);color:var(--pri-tx);font-size:11px;line-height:18px;text-align:center;display:none}
+.refbtn.has b{display:block}
+.row input{width:84px;flex:none;text-align:center;font:inherit;font-size:20px;font-weight:700;padding:10px 4px;border:2px solid var(--br);border-radius:10px;background:var(--bg);color:var(--tx)}
+.row input:focus{outline:none;border-color:var(--pri)}
+.more,.empty-msg{display:block;width:100%;text-align:center;padding:14px;color:var(--mut)}
+.more{background:var(--card);border:1px dashed var(--br);border-radius:12px;font:inherit;color:var(--pri);font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;z-index:10}
+.overlay.show{display:flex}
+.sheet{background:var(--card);width:100%;max-width:720px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px);max-height:92vh;overflow:auto}
+.sheet h2{margin:0 0 4px;font-size:18px}
+.sheet p{margin:0 0 12px;color:var(--mut);font-size:14px}
+.sheet h3{margin:16px 0 0;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.5px}
+.sheet .big{display:block;width:100%;margin-top:8px;padding:13px 14px;border-radius:12px;border:1px solid var(--br);background:var(--bg);color:var(--tx);font:inherit;font-weight:600;text-align:left}
+.sheet .big small{display:block;font-weight:400;color:var(--mut)}
+.sheet .big.pri{background:var(--pri);color:var(--pri-tx);border-color:var(--pri)}
+.sheet .big.pri small{color:inherit;opacity:.85}
+.sheet .big.danger{color:var(--bad)}
+.full{position:fixed;inset:0;background:#000;z-index:30;display:none;flex-direction:column}
+.full.show{display:flex}
+.vwrap{position:relative;flex:1;min-height:0;overflow:hidden}
+.vwrap video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.guide{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:3px solid #fff;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none}
+#scan .guide{width:78%;max-width:420px;height:150px;top:42%}
+.msg{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 14px);text-align:center;color:#fff;font-size:15px;padding:0 16px;text-shadow:0 1px 3px #000;z-index:2}
+.scanbar{display:flex;gap:10px;padding:14px 14px calc(env(safe-area-inset-bottom) + 14px);background:#000}
+.scanbar button,.scanbar label{flex:1;text-align:center;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;background:#fff;color:#14201f}
+.scanbar .go{background:var(--pri);color:var(--pri-tx)}
+.scanbar label input{display:none}
+.cands{position:absolute;left:0;right:0;bottom:0;max-height:62%;overflow:auto;background:var(--card);color:var(--tx);border-radius:16px 16px 0 0;padding:12px;display:none;z-index:3}
+.cands.show{display:block}
+.cands h2{margin:0 0 8px;font-size:15px}
+.cand{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--br);background:var(--bg);color:var(--tx);border-radius:12px;padding:8px;margin-bottom:8px;font:inherit}
+.cand img{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none;background:#ccc}
+.cand .t{flex:1;min-width:0}
+.cand .t b{display:block;word-break:break-word}
+.cand .t small{color:var(--mut);word-break:break-all}
+.cand .p{font-weight:700;color:var(--pri);flex:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#14201f;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:40;display:none;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand"><span class="logo"><img src="icons/logo-vsm.png" alt="VSM"></span><div style="min-width:0"><h1>stockVSM</h1><div class="stat" id="stat"></div></div></div>
+    <button class="btn" id="btnExp">⬇ Excel</button>
+  </div>
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="Buscar código o nombre…" autocomplete="off">
+    <button class="sbtn" id="btnVis" aria-label="Reconocer por foto"><span>👁️</span>Foto</button>
+    <button class="sbtn" id="btnScan" aria-label="Escanear código de barras"><span>▮▯▮</span>Código</button>
+  </div>
+  <div class="chips" id="chips">
+    <button class="chip on" data-f="todos">Todos</button>
+    <button class="chip" data-f="pendientes">Pendientes</button>
+    <button class="chip" data-f="contados">Contados</button>
+    <button class="chip" data-f="diferencias">Con diferencia</button>
+  </div>
+</header>
+<main id="list"></main>
+
+<div class="overlay" id="ov">
+  <div class="sheet">
+    <h2>Resultado del conteo</h2>
+    <p id="sheetInfo"></p>
+    <button class="big pri" id="expAll">Descargar todo el listado<small>Sistema, contado y diferencia de todos los artículos</small></button>
+    <button class="big" id="expCnt">Descargar solo contados<small>Únicamente los artículos que cargaste</small></button>
+    <button class="big" id="expDif">Descargar solo diferencias<small>Contados cuyo stock no coincide con el sistema</small></button>
+    <h3>Biblioteca de fotos</h3>
+    <button class="big" id="libExp">Respaldar fotos de referencia<small id="libInfo"></small></button>
+    <label class="big" style="cursor:pointer">Restaurar respaldo de fotos<small>Cargar un archivo .json guardado antes</small><input type="file" id="libImp" accept=".json,application/json" hidden></label>
+    <h3>Zona peligrosa</h3>
+    <button class="big danger" id="reset">Borrar todo el conteo</button>
+    <button class="big" id="close">Cerrar</button>
+  </div>
+</div>
+
+<div class="full" id="scan">
+  <div class="vwrap"><video id="vid" playsinline muted></video><div class="guide"></div><div class="msg" id="scanMsg"></div></div>
+  <div class="scanbar">
+    <label>📸 Sacar foto<input type="file" id="photo" accept="image/*" capture="environment"></label>
+    <button id="scanClose">Cerrar</button>
+  </div>
+</div>
+
+<div class="full" id="vis">
+  <div class="vwrap">
+    <video id="vvid" playsinline muted></video>
+    <div class="guide" id="vguide"></div>
+    <div class="msg" id="vmsg"></div>
+    <div class="cands" id="cands"></div>
+  </div>
+  <div class="scanbar">
+    <button class="go" id="vShot">Capturar</button>
+    <button id="vDel" style="display:none">Borrar fotos</button>
+    <button id="vClose">Cerrar</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script src="xlsx.js"></script>
+<script>
+const KEY = 'stock_conteo_v1';
+const PAGE = 60;
+const $ = id => document.getElementById(id);
+const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const hay = ARTICULOS.map(a => norm(a[0] + ' ' + a[1]));
+const fmt = n => (Math.round(n * 100) / 100).toLocaleString('es-AR', { maximumFractionDigits: 2 });
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const keyOf = s => String(s).trim().toUpperCase().replace(/^0+(?=.)/, '');
+const byCode = new Map();
+ARTICULOS.forEach((a, i) => { const k = keyOf(a[0]); if (!byCode.has(k)) byCode.set(k, i); });
+
+let counts = {};
+try { counts = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+let q = '', filter = 'todos', limit = PAGE, result = [], pinned = null;
+
+function save() { try { localStorage.setItem(KEY, JSON.stringify(counts)); } catch (e) {} }
+function toast(t, ms) { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms || 2800); }
+
+/* ---------- Biblioteca de fotos de referencia (IndexedDB) ---------- */
+let refs = [];            // {id, code, emb:Float32Array, thumb}
+let db = null;
+const refCount = {};      // keyOf(code) -> n
+function dbOpen() {
+  return new Promise((res, rej) => {
+    try {
+      const r = indexedDB.open('stockvsm', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('refs', { keyPath: 'id', autoIncrement: true });
+      r.onsuccess = () => { db = r.result; res(); };
+      r.onerror = () => rej(r.error);
+    } catch (e) { rej(e); }
+  });
+}
+const dbTx = m => db.transaction('refs', m).objectStore('refs');
+const dbReq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+async function dbAdd(rec) { return dbReq(dbTx('readwrite').add(rec)); }
+async function dbDel(id) { return dbReq(dbTx('readwrite').delete(id)); }
+async function dbAll() { return dbReq(dbTx('readonly').getAll()); }
+function recount() {
+  for (const k in refCount) delete refCount[k];
+  refs.forEach(r => { const k = keyOf(r.code); refCount[k] = (refCount[k] || 0) + 1; });
+  $('libInfo').textContent = refs.length + ' fotos guardadas';
+}
+function refreshRefBtn(i) {
+  const row = $('list').querySelector(`.row[data-i="${i}"] .refbtn`);
+  if (!row) return;
+  const n = refCount[keyOf(ARTICULOS[i][0])] || 0;
+  row.classList.toggle('has', n > 0); row.querySelector('b').textContent = n;
+}
+
+/* ---------- Lista ---------- */
+function computeResult() {
+  if (pinned !== null) { result = [pinned]; return; }
+  const terms = norm(q).split(/\s+/).filter(Boolean);
+  result = [];
+  for (let i = 0; i < ARTICULOS.length; i++) {
+    const h = hay[i];
+    if (terms.length && !terms.every(t => h.includes(t))) continue;
+    const c = counts[ARTICULOS[i][0]];
+    if (filter === 'pendientes' && c !== undefined) continue;
+    if (filter === 'contados' && c === undefined) continue;
+    if (filter === 'diferencias' && (c === undefined || Math.abs(c - ARTICULOS[i][2]) < 0.005)) continue;
+    result.push(i);
+  }
+}
+function diffHtml(i) {
+  const c = counts[ARTICULOS[i][0]];
+  if (c === undefined) return '';
+  const d = Math.round((c - ARTICULOS[i][2]) * 100) / 100;
+  if (d === 0) return '<span class="diff pos">✓ OK</span>';
+  return `<span class="diff ${d > 0 ? 'pos' : 'neg'}">Dif: ${d > 0 ? '+' : ''}${fmt(d)}</span>`;
+}
+function render() {
+  const slice = result.slice(0, limit);
+  let h = '';
+  for (const i of slice) {
+    const a = ARTICULOS[i], c = counts[a[0]], n = refCount[keyOf(a[0])] || 0;
+    h += `<div class="row${c !== undefined ? ' done' : ''}" data-i="${i}">
+      <div class="info"><div class="code">${esc(a[0])}</div>
+      <div class="name${a[1] ? '' : ' empty'}">${a[1] ? esc(a[1]) : '(sin nombre)'}</div>
+      <div class="meta">Sistema: <b>${fmt(a[2])}</b><span class="d">${diffHtml(i)}</span></div></div>
+      <button class="refbtn${n ? ' has' : ''}" aria-label="Guardar foto de referencia">📸<b>${n}</b></button>
+      <input type="text" inputmode="decimal" placeholder="Stock" value="${c !== undefined ? c : ''}" aria-label="Stock contado"></div>`;
+  }
+  if (!slice.length) h = '<div class="empty-msg">No hay artículos para mostrar.</div>';
+  if (result.length > limit) h += `<button class="more" id="more">Mostrar más (${result.length - limit} restantes)</button>`;
+  $('list').innerHTML = h;
+  updateStat();
+}
+function updateStat() {
+  const n = Object.keys(counts).length;
+  $('stat').textContent = `${n} contados de ${ARTICULOS.length} · mostrando ${result.length}`;
+}
+function refresh() { limit = PAGE; computeResult(); render(); }
+function setChip(f) { document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.f === f)); }
+
+$('q').addEventListener('input', e => { q = e.target.value; pinned = null; refresh(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  filter = b.dataset.f; pinned = null; setChip(filter);
+  refresh();
+});
+$('list').addEventListener('click', e => {
+  if (e.target.id === 'more') { limit += PAGE; render(); return; }
+  const rb = e.target.closest('.refbtn');
+  if (rb) openVis('enroll', +rb.closest('.row').dataset.i);
+});
+$('list').addEventListener('input', e => {
+  if (e.target.tagName !== 'INPUT') return;
+  const row = e.target.closest('.row'), i = +row.dataset.i, code = ARTICULOS[i][0];
+  const raw = e.target.value.trim().replace(',', '.');
+  const v = parseFloat(raw);
+  if (raw === '' || isNaN(v)) delete counts[code]; else counts[code] = v;
+  row.classList.toggle('done', counts[code] !== undefined);
+  row.querySelector('.d').innerHTML = diffHtml(i);
+  save(); updateStat();
+});
+
+function goToItem(i, msg) {
+  filter = 'todos'; q = ''; $('q').value = ''; pinned = i; setChip('todos');
+  refresh();
+  const inp = $('list').querySelector('.row input');
+  if (inp) { inp.focus(); inp.scrollIntoView({ block: 'center' }); }
+  if (msg !== false) toast(msg || ('Seleccionado: ' + (ARTICULOS[i][1] || ARTICULOS[i][0])));
+}
+function goToCode(raw) {
+  const i = byCode.get(keyOf(raw));
+  if (i === undefined) {
+    pinned = null; filter = 'todos'; q = String(raw); $('q').value = q; setChip('todos');
+    refresh(); toast('El código ' + raw + ' no está en el listado');
+    return;
+  }
+  goToItem(i, 'Encontrado: ' + (ARTICULOS[i][1] || ARTICULOS[i][0]));
+}
+
+/* ---------- Cámara ---------- */
+async function startCam(video) {
+  const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
+  video.srcObject = s; await video.play(); return s;
+}
+function stopStream(s, video) { if (s) s.getTracks().forEach(t => t.stop()); video.srcObject = null; }
+
+/* ---------- Escáner de códigos de barras / QR ---------- */
+let stream = null, scanning = false, detector = null;
+async function getDetector() {
+  if (detector) return detector;
+  if (!('BarcodeDetector' in window)) return null;
+  let f = []; try { f = await BarcodeDetector.getSupportedFormats(); } catch (e) {}
+  detector = new BarcodeDetector(f.length ? { formats: f } : undefined);
+  return detector;
+}
+function closeScanner() { scanning = false; stopStream(stream, $('vid')); stream = null; $('scan').classList.remove('show'); }
+function onCode(raw) { if (navigator.vibrate) navigator.vibrate(60); closeScanner(); goToCode(raw); }
+async function scanLoop() {
+  const v = $('vid');
+  while (scanning) {
+    try { if (v.readyState >= 2) { const r = await detector.detect(v); if (r.length) { onCode(r[0].rawValue); return; } } } catch (e) {}
+    await new Promise(r => setTimeout(r, 150));
+  }
+}
+async function openScanner() {
+  const d = await getDetector();
+  if (!d) { toast('Este navegador no soporta escaneo de códigos. Probá con Chrome en Android.', 4000); return; }
+  $('scanMsg').textContent = 'Apuntá al código de barras o QR de la etiqueta';
+  $('scan').classList.add('show');
+  try { stream = await startCam($('vid')); scanning = true; scanLoop(); }
+  catch (e) { $('scanMsg').textContent = 'No se pudo abrir la cámara (revisá el permiso). Podés usar "Sacar foto".'; }
+}
+$('btnScan').onclick = openScanner;
+$('scanClose').onclick = closeScanner;
+$('photo').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try {
+    const d = await getDetector();
+    const r = await d.detect(await createImageBitmap(f));
+    if (r.length) onCode(r[0].rawValue); else $('scanMsg').textContent = 'No se detectó ningún código en la foto. Probá acercarte o con más luz.';
+  } catch (err) { $('scanMsg').textContent = 'No se pudo leer la foto.'; }
+});
+
+/* ---------- Reconocimiento visual ---------- */
+const TFJS = 'https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.22.0/dist/tf.min.js';
+const MNET = 'https://cdn.jsdelivr.net/npm/@tensorflow-models/mobilenet@2.1.1/dist/mobilenet.min.js';
+const MODEL_URL = 'https://storage.googleapis.com/tfjs-models/savedmodel/mobilenet_v2_1.0_224/model.json';
+let modelP = null, vStream = null, vMode = 'recog', vItem = null, vBusy = false;
+
+function loadScript(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script'); s.src = src; s.onload = res;
+    s.onerror = () => rej(new Error('Sin conexión para descargar el modelo (solo hace falta la primera vez)'));
+    document.head.appendChild(s);
+  });
+}
+function loadModel() {
+  if (!modelP) {
+    modelP = (async () => {
+      if (!window.tf) await loadScript(TFJS);
+      if (!window.mobilenet) await loadScript(MNET);
+      await tf.ready();
+      return await mobilenet.load({ version: 2, alpha: 1.0, modelUrl: MODEL_URL });
+    })().catch(e => { modelP = null; throw e; });
+  }
+  return modelP;
+}
+async function embed(canvas) {
+  const m = await loadModel();
+  const t = m.infer(canvas, true);
+  const a = Float32Array.from(await t.data()); t.dispose();
+  let n = 0; for (let i = 0; i < a.length; i++) n += a[i] * a[i];
+  n = Math.sqrt(n) || 1; for (let i = 0; i < a.length; i++) a[i] /= n;
+  return a;
+}
+function dot(a, b) { let s = 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) s += a[i] * b[i]; return s; }
+function rank(emb, top) {
+  const best = new Map();
+  for (const r of refs) {
+    const s = dot(emb, r.emb), k = keyOf(r.code), cur = best.get(k);
+    if (!cur || s > cur.s) best.set(k, { s, r });
+  }
+  return [...best.values()].sort((x, y) => y.s - x.s).slice(0, top || 5);
+}
+function guideSide() { const v = $('vvid'); return Math.min(v.clientWidth, v.clientHeight) * 0.72; }
+function layoutGuide() { const g = $('vguide'), s = guideSide(); g.style.width = g.style.height = s + 'px'; }
+function updateVisButtons() {
+  const n = vItem !== null ? (refCount[keyOf(ARTICULOS[vItem][0])] || 0) : 0;
+  $('vDel').style.display = (vMode === 'enroll' && n > 0) ? '' : 'none';
+  $('vDel').textContent = 'Borrar fotos (' + n + ')';
+}
+async function openVis(mode, item) {
+  vMode = mode; vItem = (item === undefined ? null : item);
+  $('cands').classList.remove('show'); $('cands').innerHTML = '';
+  $('vis').classList.add('show'); layoutGuide(); updateVisButtons();
+  if (mode === 'enroll') {
+    $('vmsg').textContent = 'Foto de referencia para: ' + (ARTICULOS[vItem][1] || ARTICULOS[vItem][0]) + '. Encuadrá el artículo y tocá Capturar.';
+    $('vShot').textContent = 'Guardar foto';
+  } else {
+    $('vmsg').textContent = refs.length ? 'Encuadrá el artículo dentro del recuadro y tocá Capturar' : 'Todavía no hay fotos de referencia. Cerrá, buscá un artículo y tocá su botón 📸 para enseñarle cómo se ve.';
+    $('vShot').textContent = 'Capturar';
+  }
+  loadModel().catch(() => {});   // precarga el modelo en segundo plano
+  try { vStream = await startCam($('vvid')); layoutGuide(); }
+  catch (e) { $('vmsg').textContent = 'No se pudo abrir la cámara (revisá el permiso del navegador).'; }
+}
+function closeVis() { stopStream(vStream, $('vvid')); vStream = null; $('vis').classList.remove('show'); $('cands').classList.remove('show'); }
+function snapshot() {
+  const v = $('vvid');
+  if (!v.videoWidth) return null;
+  const scale = Math.max(v.clientWidth / v.videoWidth, v.clientHeight / v.videoHeight);
+  const side = guideSide() / scale;
+  const sx = (v.videoWidth - side) / 2, sy = (v.videoHeight - side) / 2;
+  const c = document.createElement('canvas'); c.width = c.height = 224;
+  c.getContext('2d').drawImage(v, sx, sy, side, side, 0, 0, 224, 224);
+  const t = document.createElement('canvas'); t.width = t.height = 96;
+  t.getContext('2d').drawImage(c, 0, 0, 96, 96);
+  return { canvas: c, thumb: t.toDataURL('image/jpeg', 0.7) };
+}
+async function saveRef(item, emb, thumb) {
+  const rec = { code: ARTICULOS[item][0], emb, thumb, t: Date.now() };
+  rec.id = await dbAdd(rec);
+  refs.push(rec); recount(); refreshRefBtn(item); updateVisButtons();
+  return refCount[keyOf(rec.code)];
+}
+function showCands(list) {
+  const el = $('cands');
+  if (!list.length) { el.innerHTML = '<h2>No hay fotos de referencia para comparar.</h2>'; el.classList.add('show'); return; }
+  el.innerHTML = '<h2>¿Cuál es? Tocá el correcto</h2>' + list.map((x, n) => {
+    const i = byCode.get(keyOf(x.r.code));
+    const nm = i !== undefined ? (ARTICULOS[i][1] || '(sin nombre)') : '(ya no está en el listado)';
+    return `<button class="cand" data-i="${i === undefined ? '' : i}"><img src="${x.r.thumb}" alt=""><span class="t"><b>${esc(nm)}</b><small>${esc(x.r.code)}</small></span><span class="p">${Math.round(Math.max(0, x.s) * 100)}%</span></button>`;
+  }).join('');
+  el.classList.add('show');
+}
+async function capture() {
+  if (vBusy) return;
+  const snap = snapshot();
+  if (!snap) { $('vmsg').textContent = 'La cámara todavía no está lista.'; return; }
+  vBusy = true; $('cands').classList.remove('show');
+  $('vmsg').textContent = window.tf && modelP ? 'Analizando…' : 'Cargando el modelo de reconocimiento (solo la primera vez, ~15 MB)…';
+  try {
+    const emb = await embed(snap.canvas);
+    if (vMode === 'enroll') {
+      const n = await saveRef(vItem, emb, snap.thumb);
+      $('vmsg').textContent = '✓ Foto guardada (' + n + '). Podés sacar otra desde otro ángulo o cerrar.';
+    } else {
+      $('vmsg').textContent = refs.length ? 'Resultados ordenados por parecido' : 'Todavía no hay fotos de referencia.';
+      showCands(rank(emb, 5));
+    }
+  } catch (e) { $('vmsg').textContent = 'Error: ' + (e && e.message ? e.message : e); }
+  vBusy = false;
+}
+$('btnVis').onclick = () => openVis('recog');
+$('vClose').onclick = closeVis;
+$('vShot').onclick = capture;
+$('cands').addEventListener('click', e => {
+  const b = e.target.closest('.cand'); if (!b || b.dataset.i === '') return;
+  closeVis(); goToItem(+b.dataset.i);
+});
+$('vDel').onclick = async () => {
+  if (vItem === null) return;
+  const k = keyOf(ARTICULOS[vItem][0]);
+  if (!confirm('¿Borrar las fotos de referencia de este artículo?')) return;
+  for (const r of refs.filter(r => keyOf(r.code) === k)) await dbDel(r.id);
+  refs = refs.filter(r => keyOf(r.code) !== k); recount(); refreshRefBtn(vItem); updateVisButtons();
+  $('vmsg').textContent = 'Fotos borradas.';
+};
+window.addEventListener('resize', () => { if ($('vis').classList.contains('show')) layoutGuide(); });
+
+/* ---------- Respaldo de la biblioteca ---------- */
+$('libExp').onclick = () => {
+  if (!refs.length) { toast('Todavía no hay fotos guardadas'); return; }
+  const data = { v: 1, refs: refs.map(r => ({ code: r.code, thumb: r.thumb, emb: Array.from(r.emb, x => Math.round(x * 1e5) / 1e5) })) };
+  download(new Blob([JSON.stringify(data)], { type: 'application/json' }), 'stockVSM_fotos_' + stamp() + '.json');
+};
+$('libImp').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.refs)) throw new Error('formato');
+    let n = 0;
+    for (const x of d.refs) {
+      if (!x.code || !Array.isArray(x.emb)) continue;
+      const rec = { code: String(x.code), emb: Float32Array.from(x.emb), thumb: x.thumb || '', t: Date.now() };
+      rec.id = await dbAdd(rec); refs.push(rec); n++;
+    }
+    recount(); render(); toast(n + ' fotos restauradas');
+  } catch (err) { toast('El archivo no es un respaldo válido'); }
+});
+
+/* ---------- Exportar a Excel ---------- */
+const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function stats() {
+  let n = 0, nd = 0, nf = 0, ns = 0;
+  for (const a of ARTICULOS) {
+    const c = counts[a[0]]; if (c === undefined) continue;
+    n++; const d = Math.round((c - a[2]) * 100) / 100;
+    if (d < 0) { nd++; nf++; } else if (d > 0) { nd++; ns++; }
+  }
+  return { n, nd, nf, ns };
+}
+function openSheet() {
+  const s = stats();
+  $('sheetInfo').textContent = `${s.n} contados de ${ARTICULOS.length} · ${s.nd} con diferencia (${s.nf} faltantes, ${s.ns} sobrantes).`;
+  $('ov').classList.add('show');
+}
+function exportXlsx(mode) {
+  const rows = [['CODIGO', 'NOMBRE', 'STOCK SISTEMA', 'STOCK CONTADO', 'DIFERENCIA']];
+  for (const a of ARTICULOS) {
+    const c = counts[a[0]];
+    const d = c === undefined ? null : Math.round((c - a[2]) * 100) / 100;
+    if (mode === 'counted' && c === undefined) continue;
+    if (mode === 'diff' && (d === null || d === 0)) continue;
+    rows.push([a[0], a[1], a[2], c === undefined ? null : c, d]);
+  }
+  if (rows.length === 1) { toast(mode === 'diff' ? 'No hay diferencias para exportar' : 'Todavía no cargaste ningún stock'); return; }
+  const name = `stock_${mode === 'diff' ? 'diferencias_' : ''}${stamp()}.xlsx`;
+  download(buildXlsx(rows, [24, 46, 15, 15, 13], 'Stock'), name);
+  $('ov').classList.remove('show');
+  toast('Descargando ' + name);
+}
+$('btnExp').onclick = openSheet;
+$('close').onclick = () => $('ov').classList.remove('show');
+$('ov').addEventListener('click', e => { if (e.target.id === 'ov') $('ov').classList.remove('show'); });
+$('expAll').onclick = () => exportXlsx('all');
+$('expCnt').onclick = () => exportXlsx('counted');
+$('expDif').onclick = () => exportXlsx('diff');
+$('reset').onclick = () => {
+  if (!Object.keys(counts).length) { toast('No hay nada para borrar'); return; }
+  if (confirm('¿Borrar TODO el conteo cargado? Esto no se puede deshacer. Descargá el Excel antes si lo necesitás.')) {
+    counts = {}; save(); $('ov').classList.remove('show'); refresh(); toast('Conteo borrado');
+  }
+};
+
+/* ---------- Inicio ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+refresh();
+dbOpen().then(dbAll).then(all => { refs = all; recount(); render(); }).catch(() => { $('libInfo').textContent = 'No disponible en este navegador'; });
+</script>
+</body>
+</html>
